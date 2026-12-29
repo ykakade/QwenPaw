@@ -16,7 +16,7 @@ from html import escape, unescape
 import re
 from typing import Any, Mapping, Sequence
 
-from .json_pointer import split_pointer
+from .json_pointer import parse_array_index, split_pointer
 from .media_selection import video_selection_fingerprint
 from .models import TimelineElement
 from .prompt_sync import is_prompt_sync_pointer
@@ -617,11 +617,8 @@ def _pointer_value(
                 return False, None
             node = node[token]
         elif isinstance(node, list):
-            try:
-                index = int(token)
-            except ValueError:
-                return False, None
-            if not 0 <= index < len(node):
+            index = parse_array_index(token)
+            if index is None or index >= len(node):
                 return False, None
             node = node[index]
         else:

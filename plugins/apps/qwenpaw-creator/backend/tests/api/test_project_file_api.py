@@ -362,6 +362,57 @@ def test_same_field_stale_patch_returns_cas_conflict(
     assert second.json()["details"]["conflicts"][0]["pointer"] == "/name"
 
 
+@pytest.mark.parametrize("token", ["-1", "+1", "01"])
+def test_patch_rejects_non_canonical_array_index_without_writing(
+    tmp_path,
+    run_scenario,
+    token,
+) -> None:
+    """``/-1/`` used to insert into the last scene and return 200."""
+
+    services = CreatorFileServices.create(tmp_path.resolve())
+    project = Project.new(project_id="project-1", name="Initial")
+    document = project.model_dump(mode="json")
+    document["timelines"]["items"]["timeline:main"]["edit_plan"] = {
+        "scene_ledger": [{"scene_id": "first"}, {"scene_id": "last"}],
+    }
+    base = services.projects.create(Project.model_validate(document))
+    app = FastAPI()
+    app.add_exception_handler(CreatorError, creator_error_handler)
+    app.include_router(router)
+    app.dependency_overrides[project_file_services] = lambda: services
+    ledger = "/timelines/items/timeline:main/edit_plan/scene_ledger"
+
+    def payload(index):
+        body = _patch_payload(
+            f"insert-{index}",
+            "clip",
+            base,
+            path=f"{ledger}/{index}/element_ids/0",
+            expected=MISSING,
+        )
+        body["operations"][0]["op"] = "add"
+        return body
+
+    async def scenario(client):
+        rejected = await client.patch(PROJECT_URL, json=payload(token))
+        unchanged = services.projects.read("project-1")
+        accepted = await client.patch(PROJECT_URL, json=payload("1"))
+        return rejected, unchanged, accepted
+
+    rejected, unchanged, accepted = run_scenario(app, scenario)
+    assert 400 <= rejected.status_code < 500, rejected.text
+    assert unchanged == base
+    assert accepted.status_code == 200, accepted.text
+    timeline = services.projects.read("project-1").project.timelines.items[
+        "timeline:main"
+    ]
+    assert [row.element_ids for row in timeline.edit_plan.scene_ledger] == [
+        [],
+        ["clip"],
+    ]
+
+
 def _rewrite_project_source(services, mutate) -> None:
     """Rewrite project-1's on-disk source JSON in place.
 

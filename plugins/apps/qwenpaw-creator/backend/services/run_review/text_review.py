@@ -23,6 +23,7 @@ from typing import TYPE_CHECKING, Any, Mapping, Sequence
 
 from schemas.run_review import RubricScore, SyncReviewAdvisory
 from services.observability.tracing import trace_event
+from services.project_files.json_pointer import parse_array_index
 from services.run_review import admission
 from services.run_review.rubric_prompts import (
     STAGE_RUBRIC_ROWS,
@@ -174,10 +175,10 @@ def _resolve_pointer(document: Mapping[str, Any], pointer: str) -> Any:
                 return None
             current = current[token]
         elif isinstance(current, list):
-            try:
-                current = current[int(token)]
-            except (ValueError, IndexError):
+            index = parse_array_index(token)
+            if index is None or index >= len(current):
                 return None
+            current = current[index]
         else:
             return None
     return current
