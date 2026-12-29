@@ -271,6 +271,13 @@ class ProviderInfo(BaseModel):
             "Only applies to Anthropic-compatible providers."
         ),
     )
+    supports_decision_models: bool = Field(
+        default=False,
+        description=(
+            "Whether the host can use this provider's decision models. "
+            "Derived from the provider type when metadata is exported."
+        ),
+    )
     supports_oauth: bool = Field(
         default=False,
         description="Whether this provider supports OAuth login",
@@ -1242,6 +1249,9 @@ class Provider(ProviderInfo, ABC):  # pylint: disable=too-many-public-methods
                     value = config["model_type"]
                     if value not in ("chat", "decision"):
                         raise ValueError("model_type must be chat or decision")
+                    if model.model_type != value:
+                        # The previous result came from the other protocol.
+                        model.reset_availability()
                     model.model_type = value
                     changed_fields.append("model_type")
                 for field in (
@@ -1689,6 +1699,9 @@ class Provider(ProviderInfo, ABC):  # pylint: disable=too-many-public-methods
             generate_kwargs=self.generate_kwargs,
             custom_headers=self.custom_headers,
             auth_mode=self.auth_mode,
+            supports_decision_models=(
+                self.decision_model_protocol == "systemone"
+            ),
             supports_oauth=meta.get("supports_oauth", False),
             oauth_connected=bool(
                 meta.get("supports_oauth") and self.api_key,

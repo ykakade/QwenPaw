@@ -110,6 +110,8 @@ export interface ProviderInfo {
   custom_headers?: Record<string, string>;
   /** Authentication mode: 'api_key' (x-api-key) or 'auth_token' (Authorization: Bearer). */
   auth_mode?: "api_key" | "auth_token";
+  /** Whether this provider's decision models can fill a decision slot. */
+  supports_decision_models?: boolean;
   /** Whether this provider supports OAuth login. */
   supports_oauth?: boolean;
   /** Whether OAuth is currently connected. */

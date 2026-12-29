@@ -455,6 +455,19 @@ class ProviderManagerDiscoveryMixin(
             verification=verification,
         )
 
+    @staticmethod
+    def _is_unsupported_decision_model(
+        provider: Provider,
+        model_id: str,
+    ) -> bool:
+        """Match the protocol gate applied when a decision slot is saved."""
+        if provider.decision_model_protocol == "systemone":
+            return False
+        model = provider.get_model_info(model_id)
+        if model is None:
+            model = provider.get_discovered_model_info(model_id)
+        return model is not None and model.model_type == "decision"
+
     async def check_provider_model(
         self,
         provider_id: str,
@@ -470,10 +483,23 @@ class ProviderManagerDiscoveryMixin(
             )
         revision = self._provider_revision(provider_id)
 
-        raw_result = await provider.check_model_connection(
-            model_id=model_id,
-            timeout=timeout,
-        )
+        raw_result: ModelConnectionResult | tuple[bool, str]
+        if self._is_unsupported_decision_model(provider, model_id.strip()):
+            # Reaching the provider would not make the model usable.
+            raw_result = ModelConnectionResult(
+                success=False,
+                message=(
+                    f"Provider '{provider_id}' does not support decision "
+                    "models"
+                ),
+                error_kind="incompatible_api",
+                verification="unverified",
+            )
+        else:
+            raw_result = await provider.check_model_connection(
+                model_id=model_id,
+                timeout=timeout,
+            )
         if isinstance(raw_result, ModelConnectionResult):
             result = self._classify_model_check(
                 raw_result.success,

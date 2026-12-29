@@ -42,6 +42,7 @@ export function ModelConfigEditor({
   reasoningEffortOptions,
   thinkingBudgetRange = [1, 81920],
   chatModel,
+  supportsDecisionModels = true,
 }: {
   providerId: string;
   model: ModelInfo;
@@ -52,6 +53,7 @@ export function ModelConfigEditor({
   reasoningEffortOptions?: string[];
   thinkingBudgetRange?: [number, number];
   chatModel?: string;
+  supportsDecisionModels?: boolean;
 }) {
   const { t } = useTranslation();
   const { message } = useAppMessage();
@@ -400,7 +402,11 @@ export function ModelConfigEditor({
           value={modelType ?? model.model_type ?? "chat"}
           options={[
             { value: "chat", label: t("models.modelTypeChat") },
-            { value: "decision", label: t("models.modelTypeDecision") },
+            {
+              value: "decision",
+              label: t("models.modelTypeDecision"),
+              disabled: !supportsDecisionModels,
+            },
           ]}
           onChange={(value) => {
             setModelType(value);

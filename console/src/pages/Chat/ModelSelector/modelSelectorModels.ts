@@ -61,6 +61,16 @@ export function modelSlotLabel(
   return `${provider?.name ?? slot.provider_id} / ${model?.name ?? slot.model}`;
 }
 
+/** Mirror the backend gate, so the picker never offers an unsavable model. */
+function supportsModelType(
+  provider: ProviderInfo,
+  modelType: ModelType,
+): boolean {
+  return (
+    modelType !== "decision" || provider.supports_decision_models !== false
+  );
+}
+
 export function buildEligibleProviders(
   providers: ProviderInfo[],
   modelType: ModelType = "chat",
@@ -76,6 +86,7 @@ export function buildEligibleProviders(
     }))
     .filter((provider) => {
       if (provider.enabled === false) return false;
+      if (!supportsModelType(provider, modelType)) return false;
       if (!provider.models.length && provider.chat_model === "") return false;
       if (
         modelType === "chat" &&
@@ -105,7 +116,10 @@ export function buildDiscoveryCandidates(
     ),
   );
   return providers
-    .filter((provider) => provider.enabled !== false)
+    .filter(
+      (provider) =>
+        provider.enabled !== false && supportsModelType(provider, modelType),
+    )
     .flatMap((provider) =>
       (provider.discovered_models ?? [])
         .filter(
@@ -123,7 +137,10 @@ export function buildHiddenCandidates(
   modelType: ModelType = "chat",
 ): CandidateModel[] {
   return providers
-    .filter((provider) => provider.enabled !== false)
+    .filter(
+      (provider) =>
+        provider.enabled !== false && supportsModelType(provider, modelType),
+    )
     .flatMap((provider) => {
       const hidden = new Set(provider.hidden_model_ids ?? []);
       return (provider.discovered_models ?? [])

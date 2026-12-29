@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import api from "../../../../../api";
@@ -311,4 +311,33 @@ describe("ModelConfigEditor thinking capability linkage", () => {
       screen.getByRole("slider", { name: "thinkingControl.title" }),
     ).toHaveAttribute("aria-valuemax", "2048");
   });
+});
+
+describe("ModelConfigEditor model type", () => {
+  it.each([true, false])(
+    "lets the decision type be chosen only when supported (%s)",
+    async (supported) => {
+      const user = userEvent.setup();
+      renderWithProviders(
+        <ModelConfigEditor
+          providerId="openai"
+          model={createModel()}
+          onSaved={vi.fn()}
+          onClose={vi.fn()}
+          supportsDecisionModels={supported}
+        />,
+      );
+      const save = screen.getByRole("button", { name: /Save/i });
+      expect(save).toBeDisabled();
+
+      await user.click(
+        screen.getByRole("combobox", { name: "models.modelType" }),
+      );
+      const options = await screen.findAllByText("models.modelTypeDecision");
+      fireEvent.click(options[options.length - 1]);
+
+      if (supported) expect(save).toBeEnabled();
+      else expect(save).toBeDisabled();
+    },
+  );
 });

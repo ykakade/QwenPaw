@@ -637,6 +637,7 @@ export function RemoteModelManageModal({
               }}
               onClose={() => setConfigId(null)}
               chatModel={current.chat_model}
+              supportsDecisionModels={current.supports_decision_models}
               thinkingParamStyle={
                 configuredModel.thinking_param_style ??
                 current.thinking_param_style

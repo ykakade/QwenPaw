@@ -204,6 +204,49 @@ class SystemOneDecisionProviderMixin:
         async with self._classifier(model, timeout) as classifier:
             return await classifier(state, questions)
 
+    async def _probe_decision_model(
+        self,
+        model_id: str,
+        timeout: float = 5,
+    ) -> ModelConnectionResult:
+        """Ask one question to verify the endpoint, key and model."""
+        try:
+            await self.evaluate(
+                state="Hello",
+                questions={
+                    "greeting": BinaryQuestion(
+                        instructions="Is the state a greeting?",
+                    ),
+                },
+                model=model_id,
+                timeout=timeout,
+            )
+        except TypeSafeEvaluationError as exc:
+            return ModelConnectionResult(
+                success=False,
+                message=self.connection_error_message(exc),
+                http_status=exc.status_code,
+            )
+        return ModelConnectionResult(success=True)
+
+    async def check_model_connection(
+        self,
+        model_id: str,
+        timeout: float = 5,
+    ) -> ModelConnectionResult:
+        """Probe decision models with the protocol that will serve them."""
+        model_id = (model_id or "").strip()
+        model = self.get_model_info(model_id)
+        if model is None:
+            model = self.get_discovered_model_info(model_id)
+        if model is not None and model.model_type == "decision":
+            return await self._probe_decision_model(model_id, timeout)
+        # The concrete provider class supplies the chat model check.
+        return await super().check_model_connection(  # type: ignore[misc]
+            model_id,
+            timeout,
+        )
+
 
 class TypeSafeProvider(SystemOneDecisionProviderMixin, Provider):
     """Manage TypeSafe models using the standard provider lifecycle."""
@@ -228,29 +271,33 @@ class TypeSafeProvider(SystemOneDecisionProviderMixin, Provider):
         try:
             await self.fetch_models(timeout)
         except TypeSafeEvaluationError as exc:
+            if exc.status_code == 404:
+                return await self._check_without_model_listing(timeout)
             return False, self.connection_error_message(exc)
         return True, ""
+
+    async def _check_without_model_listing(
+        self,
+        timeout: float,
+    ) -> tuple[bool, str]:
+        """Verify SystemOne endpoints that do not implement ``/v1/models``."""
+        # Prefer the user's own model: a third-party endpoint is unlikely to
+        # serve the built-in TypeSafe one.
+        model_id = next(
+            (
+                model.id
+                for model in (*self.extra_models, *self.models)
+                if model.model_type == "decision"
+            ),
+            "jev-latest",
+        )
+        result = await self._probe_decision_model(model_id, timeout)
+        return result.success, result.message
 
     async def check_model_connection(
         self,
         model_id: str,
         timeout: float = 5,
     ) -> ModelConnectionResult:
-        try:
-            await self.evaluate(
-                state="Hello",
-                questions={
-                    "greeting": BinaryQuestion(
-                        instructions="Is the state a greeting?",
-                    ),
-                },
-                model=model_id,
-                timeout=timeout,
-            )
-        except TypeSafeEvaluationError as exc:
-            return ModelConnectionResult(
-                success=False,
-                message=self.connection_error_message(exc),
-                http_status=exc.status_code,
-            )
-        return ModelConnectionResult(success=True)
+        """Every TypeSafe model answers decisions, listed or not."""
+        return await self._probe_decision_model(model_id, timeout)

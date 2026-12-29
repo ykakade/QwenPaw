@@ -642,20 +642,12 @@ class ProviderManager(
     @staticmethod
     def _reset_model_availability(provider: ProviderInfo) -> None:
         """Invalidate probe results after connection settings change."""
-        for model in provider.models + provider.extra_models:
-            model.availability_status = "unverified"
-            model.availability_message = None
-            model.availability_http_status = None
-            model.availability_retryable = True
-            model.availability_checked_at = None
-            model.availability_verification = "unverified"
-        for model in provider.discovered_models:
-            model.availability_status = "unverified"
-            model.availability_message = None
-            model.availability_http_status = None
-            model.availability_retryable = True
-            model.availability_checked_at = None
-            model.availability_verification = "unverified"
+        for model in (
+            *provider.models,
+            *provider.extra_models,
+            *provider.discovered_models,
+        ):
+            model.reset_availability()
 
     def _resolve_custom_provider_id(self, provider_id: str) -> str:
         """Resolve provider ID conflicts for a custom provider."""

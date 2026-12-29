@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
+  buildDiscoveryCandidates,
   buildEligibleProviders,
   modelKey,
   splitProvidersByTier,
@@ -77,6 +78,38 @@ describe("modelSelectorModels (#5784 压缩阈值跨 provider 校验)", () => {
       expect(
         buildEligibleProviders([{ ...provider, is_custom: true }]),
       ).toEqual([]);
+    });
+    it("offers decision models only from providers that can serve them", () => {
+      const decision = {
+        ...makeModel("decision-v1", 32768),
+        model_type: "decision" as const,
+      };
+      const supported = makeProvider({
+        id: "typesafe",
+        supports_decision_models: true,
+        models: [decision],
+        discovered_models: [{ ...decision, id: "decision-v2" }],
+      });
+      const unsupported = {
+        ...supported,
+        id: "custom",
+        is_custom: true,
+        supports_decision_models: false,
+        models: [decision, makeModel("chat", 32768)],
+      };
+      const providers = [supported, unsupported];
+
+      expect(
+        buildEligibleProviders(providers, "decision").map(({ id }) => id),
+      ).toEqual(["typesafe"]);
+      expect(
+        buildDiscoveryCandidates(providers, "decision").map(
+          ({ provider }) => provider.id,
+        ),
+      ).toEqual(["typesafe"]);
+      expect(buildEligibleProviders(providers).map(({ id }) => id)).toEqual([
+        "custom",
+      ]);
     });
     it("两个 provider 有同名 model 时，各自保留自己的 max_input_length", () => {
       const sharedModelId = "shared-model";
