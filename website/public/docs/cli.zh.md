@@ -700,6 +700,26 @@ qwenpaw skills test ./my_skill --workspace /path/to/workspace --json
 
 ## 维护
 
+### qwenpaw browser
+
+删除浏览器工具保存的旧截图。不加 `--apply` 时只预览。
+
+```bash
+qwenpaw browser prune-screenshots --older-than 7           # 预览
+qwenpaw browser prune-screenshots --older-than 7 --apply   # 删除
+qwenpaw browser prune-screenshots --keep 20 --dir ~/my-app # 指定目录
+```
+
+| 选项                    | 默认值   | 说明                           |
+| ----------------------- | -------- | ------------------------------ |
+| `--older-than`          | 取自配置 | 删除超过该天数的截图           |
+| `--keep`                | 取自配置 | 每个目录只保留最新的若干张截图 |
+| `--agent-id`            | 全部     | 只处理该智能体                 |
+| `--dir`                 |          | 改为处理指定目录，可重复传入   |
+| `--dry-run` / `--apply` | 预览     | 预览或删除                     |
+
+默认检查每个智能体的工作区和默认项目目录。仅在某个对话中选择的项目目录请用 `--dir` 指定。未传 `--older-than` 和 `--keep` 时，使用[浏览器配置](./browser)中的限制。最近 10 分钟内保存的截图不会被删除。
+
 ### qwenpaw clean
 
 清空工作目录（默认 `~/.qwenpaw`）下的所有内容。
@@ -778,6 +798,7 @@ qwenpaw --host 0.0.0.0 --port 9090 cron list
 | `qwenpaw auth`      | `reset-password`                                                                     |        否         |
 | `qwenpaw plugin`    | `install` · `list` · `info` · `uninstall` · `validate` · `dependency-upgrade`        |        否         |
 | `qwenpaw acp`       | —                                                                                    |        否         |
+| `qwenpaw browser`   | `prune-screenshots`                                                                  |        否         |
 | `qwenpaw clean`     | —                                                                                    |        否         |
 | `qwenpaw shutdown`  | —                                                                                    |        否         |
 | `qwenpaw update`    | —                                                                                    |        否         |

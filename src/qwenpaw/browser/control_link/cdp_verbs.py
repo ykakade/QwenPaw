@@ -5,15 +5,15 @@ from __future__ import annotations
 
 import asyncio
 import base64
-import hashlib
 import json
 import time
 from pathlib import Path
 from typing import Any, Mapping
 
 from ...config.context import get_tool_base_dir
-from ...utils.io_utils import make_dirs_async, write_bytes_async
+from ...utils.io_utils import make_dirs_async, run_sync_io, write_bytes_async
 from ..errors import BrowserError, ErrorCause, ErrorCategory
+from ..screenshot_retention import prune_configured, screenshot_filename
 from .identity import require_owner
 from .injected import get_engine_source
 from .cdp_tree import (
@@ -174,9 +174,9 @@ async def persist_screenshot_async(image: bytes) -> dict[str, str]:
     directory = get_tool_base_dir()
     directory = Path(directory).expanduser()
     await make_dirs_async(directory)
-    digest = hashlib.sha256(image).hexdigest()
-    path = directory / f"browser_screenshot_{digest[:8]}.png"
+    path = directory / screenshot_filename(image)
     await write_bytes_async(path, image)
+    await run_sync_io(prune_configured, directory)
     return {"path": str(path.resolve())}
 
 

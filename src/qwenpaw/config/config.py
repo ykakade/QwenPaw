@@ -3361,6 +3361,22 @@ class BrowserConfig(BaseModel):
     idle_ttl_seconds: float = 600.0
     session_idle_ttl_seconds: float = 900.0
     exec_timeout_seconds: float = 120.0
+    screenshot_retention_days: float = Field(
+        default=0,
+        ge=0,
+        description=(
+            "Remove browser screenshots older than this many days when a "
+            "new one is saved. 0 keeps them."
+        ),
+    )
+    screenshot_max_count: int = Field(
+        default=0,
+        ge=0,
+        description=(
+            "Keep at most this many browser screenshots per directory when "
+            "a new one is saved. 0 means no limit."
+        ),
+    )
 
     @field_validator(
         "idle_ttl_seconds",

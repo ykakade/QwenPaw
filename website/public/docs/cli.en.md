@@ -721,6 +721,30 @@ with `--agent-id`.
 
 ## Maintenance
 
+### qwenpaw browser
+
+Remove old screenshots saved by the browser tool. The command only previews
+unless you pass `--apply`.
+
+```bash
+qwenpaw browser prune-screenshots --older-than 7           # Preview
+qwenpaw browser prune-screenshots --older-than 7 --apply   # Delete
+qwenpaw browser prune-screenshots --keep 20 --dir ~/my-app # One directory
+```
+
+| Option                  | Default     | Description                                                 |
+| ----------------------- | ----------- | ----------------------------------------------------------- |
+| `--older-than`          | from config | Remove screenshots older than this many days                |
+| `--keep`                | from config | Keep only this many of the newest screenshots per directory |
+| `--agent-id`            | all         | Only this agent                                             |
+| `--dir`                 |             | Use this directory instead of the agents' own; repeatable   |
+| `--dry-run` / `--apply` | dry run     | Preview or delete                                           |
+
+By default it checks each agent's workspace and default project directory. Use
+`--dir` for a project that was selected only in a chat. Without `--older-than`
+or `--keep`, it uses the limits from the [browser settings](./browser).
+Screenshots saved in the last 10 minutes are never removed.
+
 ### qwenpaw clean
 
 Remove everything under the working directory (default `~/.qwenpaw`).
@@ -799,6 +823,7 @@ See [Config & Working Directory](./config) and [Multi-Agent](./multi-agent) for 
 | `qwenpaw auth`      | `reset-password`                                                                     |        No        |
 | `qwenpaw plugin`    | `install` · `list` · `info` · `uninstall` · `validate` · `dependency-upgrade`        |        No        |
 | `qwenpaw acp`       | —                                                                                    |        No        |
+| `qwenpaw browser`   | `prune-screenshots`                                                                  |        No        |
 | `qwenpaw clean`     | —                                                                                    |        No        |
 | `qwenpaw shutdown`  | —                                                                                    |        No        |
 | `qwenpaw update`    | —                                                                                    |        No        |

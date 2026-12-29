@@ -102,25 +102,27 @@ Agent 使用的是 QwenPaw 自带的 Browser SDK（不是 Playwright），API �
 }
 ```
 
-| 字段                       | 类型               | 默认值   | 说明                                                                                    |
-| -------------------------- | ------------------ | -------- | --------------------------------------------------------------------------------------- |
-| `experimental`             | bool               | `true`   | 是否使用新版统一浏览器；`false` 切回旧版实现。**改动需重启服务**                        |
-| `backend`                  | string             | `"auto"` | 独立浏览器的获取方式：`auto` / `launch` / `managed_cdp` / `connect_cdp`                 |
-| `identity`                 | string             | `"auto"` | 浏览器身份：`auto` / `user` / `avatar` / `guest`                                        |
-| `cdp_url`                  | string \| null     | `null`   | `connect_cdp` 时必填，指向已有的 CDP 端点                                               |
-| `cdp_port`                 | int                | `0`      | `managed_cdp` 的调试端口，`0` 表示自动分配（取值 0-65535）                              |
-| `engine`                   | string             | `"auto"` | 浏览器内核，仅支持 `auto` / `chromium`；旧配置中的 `webkit`、`firefox` 会回退到 `auto`  |
-| `channel`                  | string \| null     | `null`   | Chromium 发布通道（如 `chrome`、`msedge`）                                              |
-| `executable_path`          | string \| null     | `null`   | 指定浏览器可执行文件路径                                                                |
-| `headless`                 | string             | `"auto"` | `auto` 表示容器内或无图形界面时无头运行，否则显示窗口；也可写 `"true"` / `"false"` 强制 |
-| `user_data_dir`            | string \| null     | `null`   | 自定义独立浏览器的数据目录；不填则按工作区自动分配                                      |
-| `args`                     | string[]           | `[]`     | 追加的浏览器启动参数                                                                    |
-| `viewport`                 | [int, int] \| null | `null`   | 视口尺寸，两个值都必须为正整数                                                          |
-| `proxy`                    | string \| null     | `null`   | 代理地址                                                                                |
-| `use_system_default`       | bool               | `true`   | 优先使用系统默认浏览器的 Chromium 可执行文件                                            |
-| `idle_ttl_seconds`         | float              | `600`    | 浏览器整体空闲多久后关闭（秒）                                                          |
-| `session_idle_ttl_seconds` | float              | `900`    | 单个会话空闲多久后回收（秒）                                                            |
-| `exec_timeout_seconds`     | float              | `120`    | 单次 `browser` 调用的执行超时（秒）                                                     |
+| 字段                        | 类型               | 默认值   | 说明                                                                                    |
+| --------------------------- | ------------------ | -------- | --------------------------------------------------------------------------------------- |
+| `experimental`              | bool               | `true`   | 是否使用新版统一浏览器；`false` 切回旧版实现。**改动需重启服务**                        |
+| `backend`                   | string             | `"auto"` | 独立浏览器的获取方式：`auto` / `launch` / `managed_cdp` / `connect_cdp`                 |
+| `identity`                  | string             | `"auto"` | 浏览器身份：`auto` / `user` / `avatar` / `guest`                                        |
+| `cdp_url`                   | string \| null     | `null`   | `connect_cdp` 时必填，指向已有的 CDP 端点                                               |
+| `cdp_port`                  | int                | `0`      | `managed_cdp` 的调试端口，`0` 表示自动分配（取值 0-65535）                              |
+| `engine`                    | string             | `"auto"` | 浏览器内核，仅支持 `auto` / `chromium`；旧配置中的 `webkit`、`firefox` 会回退到 `auto`  |
+| `channel`                   | string \| null     | `null`   | Chromium 发布通道（如 `chrome`、`msedge`）                                              |
+| `executable_path`           | string \| null     | `null`   | 指定浏览器可执行文件路径                                                                |
+| `headless`                  | string             | `"auto"` | `auto` 表示容器内或无图形界面时无头运行，否则显示窗口；也可写 `"true"` / `"false"` 强制 |
+| `user_data_dir`             | string \| null     | `null`   | 自定义独立浏览器的数据目录；不填则按工作区自动分配                                      |
+| `args`                      | string[]           | `[]`     | 追加的浏览器启动参数                                                                    |
+| `viewport`                  | [int, int] \| null | `null`   | 视口尺寸，两个值都必须为正整数                                                          |
+| `proxy`                     | string \| null     | `null`   | 代理地址                                                                                |
+| `use_system_default`        | bool               | `true`   | 优先使用系统默认浏览器的 Chromium 可执行文件                                            |
+| `idle_ttl_seconds`          | float              | `600`    | 浏览器整体空闲多久后关闭（秒）                                                          |
+| `session_idle_ttl_seconds`  | float              | `900`    | 单个会话空闲多久后回收（秒）                                                            |
+| `exec_timeout_seconds`      | float              | `120`    | 单次 `browser` 调用的执行超时（秒）                                                     |
+| `screenshot_retention_days` | float              | `0`      | 删除超过该天数的截图；`0` 表示不删除                                                    |
+| `screenshot_max_count`      | int                | `0`      | 每个目录只保留最新的若干张截图；`0` 表示不限制                                          |
 
 > **已废弃字段**：`backend: "extension"` 请改用 `identity: "user"`；`context` 请改用 `identity`（`profile` → `avatar`，`incognito` → `guest`）。旧配置仍可加载，但会在日志中给出告警。
 
@@ -137,6 +139,14 @@ Agent 使用的是 QwenPaw 自带的 Browser SDK（不是 Playwright），API �
 | `workspaces/{agent_id}/browser/`          | 旧版兼容模式的浏览器数据                                  |
 
 `user` 身份不落这些目录——它用的是你自己 Chrome 的 profile。浏览器进程按 `idle_ttl_seconds` / `session_idle_ttl_seconds` 自动回收，服务退出时一并关闭。
+
+### 截图
+
+新版浏览器把截图保存为 `browser_screenshot_<hash>.png`，位置是当前项目目录；未选择项目时为智能体工作区。默认会一直保留。
+
+如需自动清理，可设置 `screenshot_retention_days`、`screenshot_max_count`，或两者同时设置。每次在某个目录保存新截图时，会对该目录应用这些限制。只会删除完全符合上述命名的文件，不处理子目录，也不会删除最近 10 分钟内保存的截图。想长期保留的截图同样会被清理，请先重命名或移走。
+
+如需手动清理，或清理不再产生新截图的目录，请使用 [`qwenpaw browser prune-screenshots`](./cli#qwenpaw-browser)。
 
 ---
 

@@ -139,25 +139,27 @@ Browser settings live in the `browser` block of the global
 }
 ```
 
-| Field                      | Type               | Default  | Description                                                                                  |
-| -------------------------- | ------------------ | -------- | -------------------------------------------------------------------------------------------- |
-| `experimental`             | bool               | `true`   | Use the new unified browser; `false` returns to the legacy one. **Requires a restart**       |
-| `backend`                  | string             | `"auto"` | How the standalone browser is obtained: `auto` / `launch` / `managed_cdp` / `connect_cdp`    |
-| `identity`                 | string             | `"auto"` | Browser identity: `auto` / `user` / `avatar` / `guest`                                       |
-| `cdp_url`                  | string \| null     | `null`   | Required with `connect_cdp`; points at an existing CDP endpoint                              |
-| `cdp_port`                 | int                | `0`      | Debugging port for `managed_cdp`; `0` auto-assigns (valid range 0-65535)                     |
-| `engine`                   | string             | `"auto"` | Browser engine, only `auto` / `chromium`; legacy `webkit` and `firefox` fall back to `auto`  |
-| `channel`                  | string \| null     | `null`   | Chromium release channel (for example `chrome`, `msedge`)                                    |
-| `executable_path`          | string \| null     | `null`   | Explicit browser executable path                                                             |
-| `headless`                 | string             | `"auto"` | `auto` runs headless in containers or without a display; `"true"` / `"false"` force the mode |
-| `user_data_dir`            | string \| null     | `null`   | Custom data directory for the standalone browser; assigned per workspace when unset          |
-| `args`                     | string[]           | `[]`     | Extra browser launch arguments                                                               |
-| `viewport`                 | [int, int] \| null | `null`   | Viewport size; both dimensions must be positive integers                                     |
-| `proxy`                    | string \| null     | `null`   | Proxy address                                                                                |
-| `use_system_default`       | bool               | `true`   | Prefer the Chromium executable of the system default browser                                 |
-| `idle_ttl_seconds`         | float              | `600`    | Idle seconds before the whole browser is shut down                                           |
-| `session_idle_ttl_seconds` | float              | `900`    | Idle seconds before a single session is reclaimed                                            |
-| `exec_timeout_seconds`     | float              | `120`    | Execution timeout for one `browser` call, in seconds                                         |
+| Field                       | Type               | Default  | Description                                                                                  |
+| --------------------------- | ------------------ | -------- | -------------------------------------------------------------------------------------------- |
+| `experimental`              | bool               | `true`   | Use the new unified browser; `false` returns to the legacy one. **Requires a restart**       |
+| `backend`                   | string             | `"auto"` | How the standalone browser is obtained: `auto` / `launch` / `managed_cdp` / `connect_cdp`    |
+| `identity`                  | string             | `"auto"` | Browser identity: `auto` / `user` / `avatar` / `guest`                                       |
+| `cdp_url`                   | string \| null     | `null`   | Required with `connect_cdp`; points at an existing CDP endpoint                              |
+| `cdp_port`                  | int                | `0`      | Debugging port for `managed_cdp`; `0` auto-assigns (valid range 0-65535)                     |
+| `engine`                    | string             | `"auto"` | Browser engine, only `auto` / `chromium`; legacy `webkit` and `firefox` fall back to `auto`  |
+| `channel`                   | string \| null     | `null`   | Chromium release channel (for example `chrome`, `msedge`)                                    |
+| `executable_path`           | string \| null     | `null`   | Explicit browser executable path                                                             |
+| `headless`                  | string             | `"auto"` | `auto` runs headless in containers or without a display; `"true"` / `"false"` force the mode |
+| `user_data_dir`             | string \| null     | `null`   | Custom data directory for the standalone browser; assigned per workspace when unset          |
+| `args`                      | string[]           | `[]`     | Extra browser launch arguments                                                               |
+| `viewport`                  | [int, int] \| null | `null`   | Viewport size; both dimensions must be positive integers                                     |
+| `proxy`                     | string \| null     | `null`   | Proxy address                                                                                |
+| `use_system_default`        | bool               | `true`   | Prefer the Chromium executable of the system default browser                                 |
+| `idle_ttl_seconds`          | float              | `600`    | Idle seconds before the whole browser is shut down                                           |
+| `session_idle_ttl_seconds`  | float              | `900`    | Idle seconds before a single session is reclaimed                                            |
+| `exec_timeout_seconds`      | float              | `120`    | Execution timeout for one `browser` call, in seconds                                         |
+| `screenshot_retention_days` | float              | `0`      | Remove screenshots older than this many days; `0` keeps them                                 |
+| `screenshot_max_count`      | int                | `0`      | Keep only this many of the newest screenshots per directory; `0` means no limit              |
 
 > **Deprecated fields:** use `identity: "user"` instead of
 > `backend: "extension"`, and `identity` instead of `context` (`profile` →
@@ -180,6 +182,21 @@ your everyday browsing:
 The `user` identity writes to none of these — it uses your own Chrome profile.
 Browser processes are reclaimed according to `idle_ttl_seconds` /
 `session_idle_ttl_seconds`, and are closed when the service exits.
+
+### Screenshots
+
+The unified browser saves screenshots as `browser_screenshot_<hash>.png` in the
+active project directory, or in the agent workspace when no project is selected.
+They are kept until you remove them.
+
+To clean up automatically, set `screenshot_retention_days`,
+`screenshot_max_count`, or both. The limits apply to a directory each time a new
+screenshot is saved there. Only files with that exact name pattern are removed,
+never those in subdirectories, and never those saved in the last 10 minutes.
+This includes screenshots you want to keep, so rename or move those first.
+
+To clean up by hand, or to reach directories that no longer receive screenshots,
+use [`qwenpaw browser prune-screenshots`](./cli#qwenpaw-browser).
 
 ---
 
