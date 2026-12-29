@@ -143,6 +143,7 @@ QwenPaw 当前支持的云提供商包括：
 
 - ModelScope
 - DashScope
+- 千问 AI 平台（Qianwen AI）
 - Aliyun Coding Plan
 - OpenRouter
 - OpenAI
@@ -182,6 +183,15 @@ QwenPaw 当前支持的云提供商包括：
 如果预设的模型无法满足需求，您也可以在模型管理页面选择 **添加模型** 来添加增加新的模型，添加时需要提供 **模型 ID**（API 实际使用的模型标识，通常可以从提供商文档中获得）以及 **模型名称** （用于在界面中展示）。手动添加的模型同样可以通过 **测试连接** 来验证是否能够正常使用。
 
 ![添加模型](https://img.alicdn.com/imgextra/i2/O1CN01yYjwwEcsEZJ3FPfU_!!6000000001862-2-tps-1600-1000.png)
+
+### 千问 AI 平台（Qianwen AI）
+
+在 **设置 → 模型** 中打开 **Qianwen AI**，根据密钥类型选择对应的方案。两个预设分别使用不同的 [OpenAI 兼容接入地址](https://platform.qianwenai.com/docs/developer-guides/getting-started/regions)，密钥独立保存。
+
+- **按量付费（Pay-as-you-go）** 使用 `maas.qianwenaiapi.com`，请填写以 `sk-ws-` 开头的业务空间密钥或以 `sk-` 开头的旧版密钥。
+- **Token Plan** 使用 `token-plan.maas.qianwenaiapi.com`，请填写以 `sk-sp-` 开头的个人版或团队版套餐密钥。
+
+保存密钥后，选择套餐支持的模型进行连接测试。已有的 DashScope 和 Aliyun Token Plan 配置保持不变。
 
 ## 自定义供应商配置
 

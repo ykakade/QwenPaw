@@ -65,6 +65,8 @@ BUILTIN_DISCOVERY_POLICIES: dict[str, ProviderDiscoveryPolicy] = {
     ),
     "modelscope": ProviderDiscoveryPolicy("provider_specific"),
     "dashscope": ProviderDiscoveryPolicy("provider_specific"),
+    "qianwenai": _OPENAI_DYNAMIC,
+    "qianwenai-tokenplan": _CATALOG_PLAN,
     "aliyun-codingplan": _CATALOG_PLAN,
     "aliyun-codingplan-intl": _CATALOG_PLAN,
     "aliyun-tokenplan": _CATALOG_PLAN,

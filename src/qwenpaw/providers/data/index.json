@@ -329,9 +329,10 @@
     },
     "dashscope": {
       "path": "providers/dashscope.json",
-      "sha256": "71801e6fd5261d7fccd171dfc298b89e03dfd59400582411ac39ab995df4b769",
+      "sha256": "5c786e477c17c57dc1a1a310ebb92954dea56bad3ffba3936abc6a0181c7fc28",
       "api_urls": [
-        "https://dashscope.aliyuncs.com/compatible-mode/v1"
+        "https://dashscope.aliyuncs.com/compatible-mode/v1",
+        "https://maas.qianwenaiapi.com/compatible-mode/v1"
       ],
       "templates": [
         "qwen3.8-omni-flash",
@@ -402,7 +403,8 @@
       ],
       "defaults": {
         "api_urls": [
-          "https://dashscope.aliyuncs.com/compatible-mode/v1"
+          "https://dashscope.aliyuncs.com/compatible-mode/v1",
+          "https://maas.qianwenaiapi.com/compatible-mode/v1"
         ],
         "remote_id": "alibaba-cn",
         "template_owner": true,
@@ -2516,14 +2518,16 @@
     },
     "aliyun-tokenplan": {
       "path": "providers/aliyun-tokenplan.json",
-      "sha256": "77deafb2f8ddae661a268502356752ff39a873b4138a80e7612321257c318f89",
+      "sha256": "a0ea373133a7b67cc68938bb0c76f1829cc01ef688cdf285eeda838141434118",
       "api_urls": [
-        "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1"
+        "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+        "https://token-plan.maas.qianwenaiapi.com/compatible-mode/v1"
       ],
       "templates": [],
       "defaults": {
         "api_urls": [
-          "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1"
+          "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+          "https://token-plan.maas.qianwenaiapi.com/compatible-mode/v1"
         ],
         "remote_id": "alibaba-token-plan-cn",
         "template_owner": false,

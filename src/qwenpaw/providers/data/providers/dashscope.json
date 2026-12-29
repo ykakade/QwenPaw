@@ -1,6 +1,7 @@
 {
   "api_urls": [
-    "https://dashscope.aliyuncs.com/compatible-mode/v1"
+    "https://dashscope.aliyuncs.com/compatible-mode/v1",
+    "https://maas.qianwenaiapi.com/compatible-mode/v1"
   ],
   "remote_id": "alibaba-cn",
   "template_owner": true,

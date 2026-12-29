@@ -143,6 +143,7 @@ Currently supported cloud providers include:
 
 - ModelScope
 - DashScope
+- Qianwen AI
 - Aliyun Coding Plan
 - OpenRouter
 - OpenAI
@@ -182,6 +183,15 @@ To check a particular model, save the provider settings, open its model list, an
 If the preset models do not meet your needs, you can also click **Add Model** on the model management page to add new models. When adding, you need to provide the **Model ID** (the identifier used by the API, usually found in the provider's documentation) and the **Model Name** (for display in the UI). Manually added models can also be tested using the **Test Connection** button.
 
 ![Add Model](https://img.alicdn.com/imgextra/i1/O1CN01mIFvyZ6D8qI3FPfU_!!6000000008163-2-tps-1600-1000.png)
+
+### Qianwen AI
+
+In **Settings → Models**, open **Qianwen AI** and select the plan that issued your key. The presets use separate [OpenAI-compatible endpoints](https://platform.qianwenai.com/docs/developer-guides/getting-started/regions) and store their keys independently.
+
+- **Pay-as-you-go** uses `maas.qianwenaiapi.com`. Enter a workspace key starting with `sk-ws-` or a legacy `sk-` key.
+- **Token Plan** uses `token-plan.maas.qianwenaiapi.com`. Enter a personal or team plan key starting with `sk-sp-`.
+
+Save the key and test a model included in your plan. Existing DashScope and Aliyun Token Plan settings remain unchanged.
 
 ## Custom Provider Configuration
 

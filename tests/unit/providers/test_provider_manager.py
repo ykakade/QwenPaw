@@ -9,6 +9,7 @@ import threading
 import time
 from types import SimpleNamespace
 
+import httpx
 import pytest
 
 import qwenpaw.providers.capability_baseline as capability_baseline_module
@@ -24,6 +25,7 @@ from qwenpaw.providers.capping_formatter import (
     _CappingOpenAIFormatter,
 )
 from qwenpaw.providers.context_windows import DEFAULT_CONTEXT_WINDOW
+from qwenpaw.providers.model_metadata import provider_catalog_models
 from qwenpaw.providers.openai_provider import (
     OpenCodeProvider,
     OpenAIProvider,
@@ -4613,3 +4615,82 @@ async def test_custom_provider_prompt_cache_declaration_kept_on_other_updates(
         {"prompt_cache_key": "my-stable-key"},
     )
     assert prepared["prompt_cache_key"] == "my-stable-key"
+
+
+@pytest.mark.parametrize(
+    ("provider_id", "catalog_id", "host", "prefix", "strategy"),
+    [
+        (
+            "qianwenai",
+            "dashscope",
+            "maas.qianwenaiapi.com",
+            "sk-ws-",
+            "openai_models",
+        ),
+        (
+            "qianwenai-tokenplan",
+            "aliyun-tokenplan",
+            "token-plan.maas.qianwenaiapi.com",
+            "sk-sp-",
+            "catalog_only",
+        ),
+    ],
+)
+async def test_qianwenai_presets(
+    isolated_secret_dir,
+    monkeypatch,
+    provider_id,
+    catalog_id,
+    host,
+    prefix,
+    strategy,
+) -> None:
+    """Qianwen AI shares model cards but keeps credentials independent."""
+    manager = ProviderManager()
+    provider = manager.get_provider(provider_id)
+    original = manager.get_provider(catalog_id)
+    assert provider is not None and original is not None
+    endpoint = f"https://{host}/compatible-mode/v1"
+    assert provider.base_url == endpoint
+    assert provider.provider_group == "qianwenai"
+    assert provider.api_key_prefix == prefix
+    assert provider.discovery_strategy == strategy
+    assert provider.models == original.models
+    assert provider_catalog_models(provider_id, endpoint) == (
+        provider_catalog_models(catalog_id, original.base_url)
+    )
+    assert provider.models[0] is not original.models[0]
+    assert provider.resolve_model_info("qwen4-max").supports_image
+
+    key = f"{prefix}test"
+    manager.update_provider(
+        provider_id,
+        {"api_key": key, "base_url": "https://example.org/v1"},
+    )
+    restored = ProviderManager()
+    saved = restored.get_provider(provider_id)
+    assert saved.base_url == endpoint
+    assert saved.api_key == key
+    assert not restored.get_provider(catalog_id).api_key
+
+    requests = []
+
+    async def respond(_transport, request):
+        requests.append(request)
+        return httpx.Response(
+            200,
+            headers={"content-type": "text/event-stream"},
+            text='data: {"choices":[]}\n\ndata: [DONE]\n\n',
+        )
+
+    monkeypatch.setattr(
+        httpx.AsyncHTTPTransport,
+        "handle_async_request",
+        respond,
+    )
+    result = await saved.check_model_connection("qwen4-max")
+    assert result.success, result.message
+    (request,) = requests
+    assert str(request.url) == f"{endpoint}/chat/completions"
+    assert request.headers["authorization"] == f"Bearer {key}"
+    assert json.loads(request.content)["model"] == "qwen4-max"

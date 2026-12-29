@@ -104,6 +104,34 @@ PROVIDER_DASHSCOPE = DashScopeProvider(
     },
 )
 
+PROVIDER_QIANWENAI = OpenAIProvider(
+    id="qianwenai",
+    name="Qianwen AI (Pay-as-you-go)",
+    base_url="https://maas.qianwenaiapi.com/compatible-mode/v1",
+    api_key_prefix="sk-ws-",
+    api_key_prefixes=["sk-ws-", "sk-"],
+    models=_models("dashscope"),
+    freeze_url=True,
+    provider_group="qianwenai",
+    provider_group_name="Qianwen AI",
+    provider_variant="pay_as_you_go",
+    meta={"api_key_url": "https://platform.qianwenai.com/"},
+)
+
+PROVIDER_QIANWENAI_TOKENPLAN = AliyunPlanProvider(
+    id="qianwenai-tokenplan",
+    name="Qianwen AI Token Plan",
+    base_url="https://token-plan.maas.qianwenaiapi.com/compatible-mode/v1",
+    api_key_prefix="sk-sp-",
+    models=_models("aliyun-tokenplan"),
+    support_connection_check=False,
+    freeze_url=True,
+    provider_group="qianwenai",
+    provider_group_name="Qianwen AI",
+    provider_variant="token_plan",
+    meta={"api_key_url": "https://platform.qianwenai.com/"},
+)
+
 PROVIDER_TYPESAFE = TypeSafeProvider(
     id="typesafe",
     name="TypeSafe",
@@ -549,6 +577,8 @@ BUILTIN_PROVIDERS: tuple[Provider, ...] = (
     PROVIDER_ALIYUN_CODINGPLAN_INTL,
     PROVIDER_ALIYUN_TOKENPLAN,
     PROVIDER_ALIYUN_TOKENPLAN_INTL,
+    PROVIDER_QIANWENAI,
+    PROVIDER_QIANWENAI_TOKENPLAN,
     PROVIDER_OPENCODE,
     PROVIDER_KILO,
     PROVIDER_OPENAI,
@@ -582,6 +612,10 @@ BUILTIN_PROVIDER_CATALOG_KEYS = {
     if not provider.is_local and provider.id != f"openai-chatgpt"
 }
 
+# Keep the same model cards on startup and after catalog refreshes.
+BUILTIN_PROVIDER_CATALOG_KEYS.update(
+    {"qianwenai": "dashscope", "qianwenai-tokenplan": "aliyun-tokenplan"},
+)
 
 for _provider in BUILTIN_PROVIDERS:
     apply_discovery_policy(_provider)
@@ -613,6 +647,8 @@ __all__ = [
     "PROVIDER_ANTHROPIC",
     "PROVIDER_AZURE_OPENAI",
     "PROVIDER_DASHSCOPE",
+    "PROVIDER_QIANWENAI",
+    "PROVIDER_QIANWENAI_TOKENPLAN",
     "PROVIDER_DEEPSEEK",
     "PROVIDER_GEMINI",
     "PROVIDER_KILO",
